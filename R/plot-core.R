@@ -16,6 +16,10 @@
 #'   * A layout function, called with `x` and any additional arguments
 #'     passed via `...`, that returns a data.frame like [caugi_layout()].
 #'   * A pre-computed layout data.frame with columns `name`, `x`, and `y`.
+#'
+#'   With automatic Sugiyama, Fruchterman-Reingold, and Kamada-Kawai layouts,
+#'   plotting can move neighboring nodes to make room for their labels and
+#'   outlines at the drawing panel's size.
 #' @param ... Additional arguments passed to [caugi_layout()]. For bipartite
 #'   layouts, include `partition` (logical vector) and `orientation` (`"rows"`
 #'   or `"columns"`).
@@ -169,6 +173,11 @@ plot.caugi <- function(
   )
 
   dots <- list(...)
+
+  space_nodes <- is.character(layout) &&
+    is.null(dots$tiers) &&
+    is.null(dots$partition) &&
+    layout %in% c("auto", "sugiyama", "fruchterman-reingold", "kamada-kawai")
 
   # Compute layout coordinates; every source is validated and matched to the
   # nodes by name below, so a layout function may return rows in any order.
@@ -414,13 +423,16 @@ plot.caugi <- function(
   )
 
   graph_children <- do.call(grid::gList, graph_children_list)
+  space_nodes <- space_nodes && nrow(coords) > 1L
 
   graph_grob <- grid::gTree(
     children = graph_children,
     vp = graph_vp,
     name = "caugi.graph",
     asp = asp,
-    cl = if (!is.null(asp) && !is.na(asp)) "caugi_aspect_grob"
+    edge_from = if (space_nodes) match(edges$from, coords$name),
+    edge_to = if (space_nodes) match(edges$to, coords$name),
+    cl = "caugi_graph_grob"
   )
 
   title_grob <- if (is.null(main)) {
@@ -482,7 +494,11 @@ plot.caugi <- function(
 S7::method(plot, caugi) <- plot.caugi
 
 #' @exportS3Method grid::makeContext
-makeContext.caugi_aspect_grob <- function(x) {
+makeContext.caugi_graph_grob <- function(x) {
+  if (is.null(x$asp) || is.na(x$asp)) {
+    return(x)
+  }
+
   # Measure in the graph's panel, after the outer layout allocates its space.
   grid::pushViewport(x$vp[[1]], x$vp[[2]], recording = FALSE)
   on.exit(grid::upViewport(2L, recording = FALSE))
@@ -496,6 +512,10 @@ makeContext.caugi_aspect_grob <- function(x) {
   x$vp[[3]] <- vp
   x
 }
+
+# Preserve aspect handling when drawing previously saved plots.
+#' @exportS3Method grid::makeContext
+makeContext.caugi_aspect_grob <- makeContext.caugi_graph_grob
 
 #' @export
 S7::method(print, caugi_plot) <- function(x, ...) {
