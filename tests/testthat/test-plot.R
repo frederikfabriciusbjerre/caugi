@@ -833,18 +833,142 @@ test_that("plot renders o-o edge circles at both ends", {
   expect_s7_class(p2, caugi_plot)
 })
 
-test_that("plot handles self-loop edges for circle rendering", {
-  # Create a graph with a self-loop (zero-length edge case)
-  cg <- caugi(
-    A %o->% A,
-    class = "UNKNOWN"
-  )
+test_that("plot draws directed self-loops across layouts", {
+  cg <- caugi(A %-->% A, A %-->% B, class = "UNKNOWN")
+  coincident <- data.frame(name = c("A", "B"), x = c(0, 0), y = c(0, 0))
 
   pdf(NULL)
   on.exit(dev.off())
 
-  # This should trigger the zero-length edge path
-  expect_s7_class(plot(cg), caugi_plot)
+  for (layout in list("auto", "fruchterman-reingold", coincident)) {
+    print(plot(cg, layout = layout))
+    grid::grid.force()
+
+    loop <- grid::grid.get("edge.1")$children[[1L]]
+    ordinary <- grid::grid.get("edge.2")$children[[1L]]
+    expect_gt(diff(range(as.numeric(loop$x))), 0)
+    expect_gt(diff(range(as.numeric(loop$y))), 0)
+    expect_length(ordinary$x, 2L)
+    expect_equal(loop$arrow, ordinary$arrow)
+  }
+})
+
+test_that("parallel self-loops retain their endpoint marks and styles", {
+  cg <- caugi(A %<->% A, A %o-o% A, class = "UNKNOWN")
+
+  pdf(NULL)
+  on.exit(dev.off())
+  print(plot(
+    cg,
+    edge_style = list(
+      route = FALSE,
+      bidirected = list(col = "blue", arrow_size = 4),
+      partial = list(circle_size = 2)
+    )
+  ))
+  grid::grid.force()
+
+  bidirected <- grid::grid.get("edge.1")$children[[1L]]
+  partial <- grid::grid.get("edge.2")$children
+  expect_equal(
+    bidirected$arrow,
+    grid::arrow(length = grid::unit(4, "mm"), ends = "both", type = "closed")
+  )
+  expect_identical(bidirected$gp$col, "blue")
+  expect_gt(length(partial[[1L]]$x), 2L)
+  expect_false(identical(bidirected$x, partial[[1L]]$x))
+  expect_length(partial, 3L)
+  expect_equal(partial[[2L]]$r, grid::unit(2, "mm"))
+  expect_equal(partial[[3L]]$r, grid::unit(2, "mm"))
+  expect_false(identical(
+    grid::unit.c(partial[[2L]]$x, partial[[2L]]$y),
+    grid::unit.c(partial[[3L]]$x, partial[[3L]]$y)
+  ))
+})
+
+test_that("a self-loop clears nearby nodes along its entire curve", {
+  cg <- caugi(A %-->% A, B, C, D, class = "UNKNOWN")
+  layout <- data.frame(
+    name = LETTERS[1:4],
+    x = c(0, 7, 0, 65),
+    y = c(0, 5, 14, 65)
+  )
+
+  pdf(NULL, width = 3, height = 3)
+  on.exit(dev.off())
+  print(plot(cg, layout = layout))
+  grid::grid.force()
+  grid::downViewport("caugi.vp")
+
+  loop <- grid::grid.get("edge.1")$children[[1L]]
+  for (i in 2:4) {
+    node <- grid::grid.get(paste0("node.", i))
+    dx <- as.numeric(loop$x) - grid::convertX(node$x, "mm", valueOnly = TRUE)
+    dy <- as.numeric(loop$y) - grid::convertY(node$y, "mm", valueOnly = TRUE)
+    radius <- grid::convertWidth(node$r, "mm", valueOnly = TRUE)
+    expect_gt(min(sqrt(dx^2 + dy^2)), radius)
+  }
+})
+
+test_that("large endpoint circles leave the self-loop curve visible", {
+  cg <- caugi(A %o-o% A, class = "UNKNOWN")
+
+  pdf(NULL)
+  on.exit(dev.off())
+
+  for (size in list(5, c(1, 5, 3))) {
+    expect_no_warning(print(plot(cg, edge_style = list(circle_size = size))))
+    grid::grid.force()
+
+    children <- grid::grid.get("edge.1")$children
+    loop <- children[[1L]]
+    largest <- which.max(size)
+    centers <- vapply(
+      children[2:3],
+      function(circle) {
+        c(as.numeric(circle$x[largest]), as.numeric(circle$y[largest]))
+      },
+      numeric(2)
+    )
+    expect_gt(sqrt(sum((centers[, 1L] - centers[, 2L])^2)), 2 * max(size))
+
+    clearance <- vapply(
+      seq_len(2L),
+      function(i) {
+        dx <- as.numeric(loop$x) - centers[1L, i]
+        dy <- as.numeric(loop$y) - centers[2L, i]
+        sqrt(dx^2 + dy^2) - max(size)
+      },
+      numeric(length(loop$x))
+    )
+    expect_gt(max(pmin(clearance[, 1L], clearance[, 2L])), 1)
+    expect_equal(children[[2L]]$r, grid::unit(size, "mm"))
+    expect_equal(children[[3L]]$r, grid::unit(size, "mm"))
+  }
+})
+
+test_that("nested self-loops fit within a narrow device", {
+  cg <- caugi(
+    LongerLabel %---% LongerLabel,
+    LongerLabel %-->% LongerLabel,
+    LongerLabel %<->% LongerLabel,
+    class = "UNKNOWN"
+  )
+
+  pdf(NULL, width = 38 / 25.4, height = 49 / 25.4)
+  on.exit(dev.off())
+  print(plot(cg))
+  grid::grid.force()
+  grid::downViewport("caugi.vp")
+
+  paths <- lapply(seq_len(3L), function(i) {
+    loop <- grid::grid.get(paste0("edge.", i))$children[[1L]]
+    loc <- grid::deviceLoc(loop$x, loop$y, valueOnly = TRUE)
+    expect_true(all(loc$x > 0 & loc$x < 38 / 25.4))
+    expect_true(all(loc$y > 0 & loc$y < 49 / 25.4))
+    loc
+  })
+  expect_length(unique(paths), 3L)
 })
 
 test_that("plot-grobs internal branches are covered", {
