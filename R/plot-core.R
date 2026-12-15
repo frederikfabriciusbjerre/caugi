@@ -378,27 +378,6 @@ plot.caugi <- function(
     vp_height <- grid::unit(1, "npc") - max(grid::grobHeight(circle_grobs))
   }
 
-  # Apply aspect ratio if specified
-  if (!is.null(asp) && !is.na(asp) && is.numeric(asp) && asp > 0) {
-    # asp is y/x aspect ratio (same as base R)
-    # Calculate the data aspect ratio
-    data_width <- diff(x_range)
-    data_height <- diff(y_range)
-    data_asp <- data_height / data_width
-
-    # If asp is specified, we need to adjust the viewport dimensions
-    # to match the desired aspect ratio
-    if (data_asp > asp) {
-      # Data is taller than desired - constrain by height
-      # Keep vp_height, adjust vp_width
-      vp_width <- vp_height * (data_width / data_height) * asp
-    } else {
-      # Data is wider than desired - constrain by width
-      # Keep vp_width, adjust vp_height
-      vp_height <- vp_width * (data_height / data_width) / asp
-    }
-  }
-
   # TODO: Find the actual node in each direction to size viewport better
   graph_vp <- grid::viewport(
     x = vp_x,
@@ -437,7 +416,9 @@ plot.caugi <- function(
   graph_grob <- grid::gTree(
     children = graph_children,
     vp = graph_vp,
-    name = "caugi.graph"
+    name = "caugi.graph",
+    asp = asp,
+    cl = if (!is.null(asp) && !is.na(asp)) "caugi_aspect_grob"
   )
 
   title_grob <- if (is.null(main)) {
@@ -497,6 +478,22 @@ plot.caugi <- function(
   caugi_plot(grob = final_grob)
 }
 S7::method(plot, caugi) <- plot.caugi
+
+#' @exportS3Method grid::makeContext
+makeContext.caugi_aspect_grob <- function(x) {
+  # Measure in the graph's panel, after the outer layout allocates its space.
+  grid::pushViewport(x$vp[[1]], x$vp[[2]], recording = FALSE)
+  on.exit(grid::upViewport(2L, recording = FALSE))
+
+  vp <- x$vp[[3]]
+  width <- grid::convertWidth(vp$width, "mm", valueOnly = TRUE)
+  height <- grid::convertHeight(vp$height, "mm", valueOnly = TRUE)
+  ratio <- x$asp * (diff(vp$yscale) / diff(vp$xscale))
+  vp$width <- grid::unit(min(width, height / ratio), "mm")
+  vp$height <- grid::unit(min(height, width * ratio), "mm")
+  x$vp[[3]] <- vp
+  x
+}
 
 #' @export
 S7::method(print, caugi_plot) <- function(x, ...) {
