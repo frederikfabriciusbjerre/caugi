@@ -348,6 +348,11 @@
   accepted DAGs and PDAGs
   ([\#444](https://github.com/frederikfabriciusbjerre/caugi/issues/444)).
 
+- [`plot()`](https://caugi.org/dev/reference/plot.caugi.md) now honors
+  `asp` on rectangular panels. With `asp = 1`, one unit has the same
+  physical length on both axes
+  ([\#425](https://github.com/frederikfabriciusbjerre/caugi/issues/425)).
+
 - Plot compositions using `+`, `|`, and `/` now give equal space to all
   plots in the same row or column, while preserving mixed layouts
   ([\#434](https://github.com/frederikfabriciusbjerre/caugi/issues/434)).
