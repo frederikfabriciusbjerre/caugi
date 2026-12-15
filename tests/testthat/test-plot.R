@@ -26,7 +26,7 @@ test_that("caugi_layout works with single node", {
   expect_equal(layout$name, "A")
 })
 
-test_that("plot.caugi runs without error", {
+test_that("plot.caugi uses the default node fill and arrow length", {
   cg <- caugi(
     A %-->% B + C,
     B %-->% D,
@@ -37,7 +37,13 @@ test_that("plot.caugi runs without error", {
   pdf(NULL)
   on.exit(dev.off())
 
-  expect_s7_class(plot(cg), caugi_plot)
+  p <- plot(cg)
+  expect_s7_class(p, caugi_plot)
+
+  node <- grid::getGrob(p@grob, "node.1")
+  edge <- grid::getGrob(p@grob, "edge.1")
+  expect_equal(node$gp$fill, "white")
+  expect_equal(edge$arrow$length, grid::unit(2, "mm"))
 })
 
 test_that("plot.caugi accepts node_style arguments", {

@@ -30,7 +30,8 @@ outlines at the drawing panel's size.}
 
 \item{node_style}{List of node styling parameters. Supports:
 \itemize{
-\item Appearance (passed to \code{gpar()}): \code{fill}, \code{col}, \code{lwd}, \code{lty}, \code{alpha}
+\item Appearance (passed to \code{gpar()}): \code{fill} (default \code{"white"}), \code{col},
+\code{lwd}, \code{lty}, \code{alpha}
 \item Geometry: \code{padding} (text padding inside nodes in mm, default 2),
 \code{size} (node size multiplier, default 1)
 \item Local overrides via \code{by_node}: a named list of nodes with their
@@ -44,7 +45,7 @@ Supports:
 \itemize{
 \item Appearance (passed to \code{gpar()}): \code{col}, \code{lwd}, \code{lty}, \code{alpha}, \code{fill}.
 Arrowhead \code{fill} defaults to the final edge \code{col} (or black if unset).
-\item Geometry: \code{arrow_size} (arrow length in mm, default 3), \code{circle_size}
+\item Geometry: \code{arrow_size} (arrow length in mm, default 2), \code{circle_size}
 (radius of endpoint circles for partial edges in mm, default 1.5),
 \code{route} (logical, default \code{TRUE}; when \code{TRUE}, edges automatically bend
 around non-incident nodes they would otherwise pass through)

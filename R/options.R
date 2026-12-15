@@ -31,12 +31,12 @@ caugi_default_options <- function() {
     plot = list(
       spacing = grid::unit(1, "lines"),
       node_style = list(
-        fill = "lightgrey",
+        fill = "white",
         padding = 2,
         size = 1
       ),
       edge_style = list(
-        arrow_size = 3,
+        arrow_size = 2,
         circle_size = 1.5,
         fill = NULL,
         route = TRUE
@@ -88,11 +88,11 @@ caugi_default_options <- function() {
 #' - `spacing`: A [grid::unit()] controlling space between composed plots
 #'   (default: `grid::unit(1, "lines")`)
 #' - `node_style`: List of default node appearance parameters:
-#'   - `fill`: Fill color (default: `"lightgrey"`)
+#'   - `fill`: Fill color (default: `"white"`)
 #'   - `padding`: Padding around labels in mm (default: `2`)
 #'   - `size`: Size multiplier (default: `1`)
 #' - `edge_style`: List of default edge appearance parameters:
-#'   - `arrow_size`: Arrow size in mm (default: `3`)
+#'   - `arrow_size`: Arrow length in mm (default: `2`)
 #'   - `circle_size`: Radius of endpoint circles for partial edges in mm (default: `1.5`)
 #'   - `fill`: Arrowhead fill color (default: `NULL`, which uses the edge `col`,
 #'     or `"black"` if `col` is unset)

@@ -22,7 +22,7 @@ test_that("caugi_options drills down through nested options", {
   # Three levels deep
   fill <- caugi_options("plot", "node_style", "fill")
   expect_type(fill, "character")
-  expect_equal(fill, "lightgrey")
+  expect_equal(fill, "white")
 
   padding <- caugi_options("plot", "node_style", "padding")
   expect_type(padding, "double")
@@ -64,14 +64,14 @@ test_that("caugi_options sets options and returns old values", {
 
   # Set new value
   old_val <- caugi_options(plot = list(node_style = list(fill = "blue")))
-  expect_equal(old_val$plot$node_style$fill, "lightgrey")
+  expect_equal(old_val$plot$node_style$fill, "white")
 
   # Verify new value is set
   expect_equal(caugi_options("plot", "node_style", "fill"), "blue")
 
   # Restore original
   caugi_options(plot = original)
-  expect_equal(caugi_options("plot", "node_style", "fill"), "lightgrey")
+  expect_equal(caugi_options("plot", "node_style", "fill"), "white")
 })
 
 test_that("caugi_options preserves other nested values when setting", {
@@ -100,7 +100,7 @@ test_that(".caugi_default_options returns expected structure", {
   expect_type(defaults, "list")
   expect_true("plot" %in% names(defaults))
   expect_true("tier_style" %in% names(defaults$plot))
-  expect_equal(defaults$plot$node_style$fill, "lightgrey")
+  expect_equal(defaults$plot$node_style$fill, "white")
 })
 
 test_that("caugi_options handles empty list values", {
