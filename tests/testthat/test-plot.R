@@ -658,6 +658,55 @@ test_that("plot.caugi asp parameter works", {
   expect_s7_class(plot(cg, asp = 0.5), caugi_plot)
 })
 
+test_that("plot.caugi fits the requested aspect ratio to the drawing panel", {
+  cg <- caugi(A %-->% B)
+  coords <- data.frame(name = c("A", "B"), x = c(0, 1), y = c(0, 1))
+
+  pdf(NULL, width = 8, height = 8)
+  on.exit(dev.off())
+  p_auto <- plot(cg, layout = coords, main = "Graph")
+  available <- p_auto@grob$children[["caugi.graph"]]$vp[[3]]
+
+  for (asp in c(0.5, 1, 2)) {
+    p <- plot(cg, layout = coords, asp = asp, main = "Graph")
+
+    for (panel in list(c(8, 4), c(4, 8))) {
+      grid::grid.newpage()
+      grid::pushViewport(grid::viewport(
+        width = panel[1] / 8,
+        height = panel[2] / 8
+      ))
+      plot(p, newpage = FALSE)
+      grid::seekViewport("caugi.vp")
+
+      width <- grid::convertWidth(
+        grid::unit(1, "native"),
+        "mm",
+        valueOnly = TRUE
+      )
+      height <- grid::convertHeight(
+        grid::unit(1, "native"),
+        "mm",
+        valueOnly = TRUE
+      )
+      expect_equal(height / width, asp)
+
+      grid::upViewport()
+      available_width <- grid::convertWidth(
+        available$width,
+        "mm",
+        valueOnly = TRUE
+      )
+      available_height <- grid::convertHeight(
+        available$height,
+        "mm",
+        valueOnly = TRUE
+      )
+      expect_equal(max(width / available_width, height / available_height), 1)
+    }
+  }
+})
+
 # ──────────────────────────────────────────────────────────────────────────────
 # ─────────────────────────── Tiered plotting ──────────────────────────────────
 # ──────────────────────────────────────────────────────────────────────────────
