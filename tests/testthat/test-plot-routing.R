@@ -1,6 +1,29 @@
 # Tests for the pure edge-routing geometry helpers in R/plot-routing.R.
 # These operate on plain mm doubles and need no graphics device.
 
+test_that("a self-loop fits beside a node at a corner of the viewport", {
+  path <- .self_loop_path(
+    cx = 0,
+    cy = 40,
+    radius = 3,
+    width = 60,
+    height = 40,
+    ox = numeric(),
+    oy = numeric(),
+    or = numeric(),
+    index = 1L
+  )
+
+  dist <- sqrt(path$x^2 + (path$y - 40)^2)
+  expect_equal(dist[c(1L, length(dist))], c(3, 3))
+  expect_gte(min(dist), 3 - 1e-8)
+  expect_gt(max(dist), 3)
+  expect_gte(min(path$x), -3)
+  expect_lte(max(path$x), 63)
+  expect_gte(min(path$y), -3)
+  expect_lte(max(path$y), 43)
+})
+
 test_that(".point_segment_dist measures perpendicular foot inside segment", {
   res <- .point_segment_dist(5, 3, 0, 0, 10, 0)
   expect_equal(res$dist, 3)

@@ -408,6 +408,7 @@ make_nodes <- function(coords, labels, node_style, label_style) {
 #   route the edge around nodes it would otherwise cross.
 # @param obstacle_r List of node radii (grid units) matching obstacle_x/y.
 # @param route Logical; whether to bend the edge around obstacles (default TRUE).
+# @param loop_index Index among self-loops on this node, or zero for other edges.
 #
 # @returns A gTree of class "caugi_edge_grob"
 make_edge_grob <- function(
@@ -425,7 +426,8 @@ make_edge_grob <- function(
   obstacle_x = numeric(0),
   obstacle_y = numeric(0),
   obstacle_r = list(),
-  route = TRUE
+  route = TRUE,
+  loop_index = 0L
 ) {
   grid::gTree(
     x0 = x0,
@@ -443,6 +445,7 @@ make_edge_grob <- function(
     obstacle_y = obstacle_y,
     obstacle_r = obstacle_r,
     route = route,
+    loop_index = loop_index,
     cl = "caugi_edge_grob"
   )
 }
@@ -507,53 +510,77 @@ makeContent.caugi_edge_grob <- function(x) {
     y1_adj <- y1_unit
   }
 
-  # Route the edge around any non-incident nodes it would otherwise cross.
-  # Detection and curve construction happen in mm, since the layout's native
-  # [0, 1] space is aspect-distorted. The curve is built between node centers
-  # and clipped to the borders, so the edge projects radially from each center.
+  # Build curved paths in mm so their shape is independent of aspect ratio.
   path <- NULL
   # Endpoint tangents (mm): default to the straight-line direction.
   t0 <- c(ux_mm, uy_mm)
   t1 <- c(ux_mm, uy_mm)
 
-  if (isTRUE(x$route) && length_mm > 0 && length(x$obstacle_x) > 0) {
+  circle_at <- c(
+    isTRUE(x$edge_type %in% c("o->", "o-o")),
+    isTRUE(x$edge_type %in% c("o-o", "--o"))
+  )
+  circle_radius_mm <- 0
+  if (any(circle_at)) {
+    circle_radius <- grid::unit(x$circle_size %||% 1.5, "mm")
+    circle_radius_mm <- grid::convertWidth(
+      circle_radius,
+      "mm",
+      valueOnly = TRUE
+    )
+  }
+
+  is_loop <- isTRUE(x$loop_index > 0L)
+  route <- isTRUE(x$route) && length_mm > 0 && length(x$obstacle_x) > 0
+  if (is_loop || route) {
     c0x <- grid::convertX(x0_unit, "mm", valueOnly = TRUE)
     c0y <- grid::convertY(y0_unit, "mm", valueOnly = TRUE)
-    c1x <- grid::convertX(x1_unit, "mm", valueOnly = TRUE)
-    c1y <- grid::convertY(y1_unit, "mm", valueOnly = TRUE)
 
-    ox <- grid::convertX(
-      grid::unit(x$obstacle_x, "native"),
-      "mm",
-      valueOnly = TRUE
-    )
-    oy <- grid::convertY(
-      grid::unit(x$obstacle_y, "native"),
-      "mm",
-      valueOnly = TRUE
-    )
+    ox <- x$obstacle_x
+    oy <- x$obstacle_y
+    if (length(ox) > 0L) {
+      ox <- grid::convertX(grid::unit(ox, "native"), "mm", valueOnly = TRUE)
+      oy <- grid::convertY(grid::unit(oy, "native"), "mm", valueOnly = TRUE)
+    }
     or <- vapply(
       x$obstacle_r,
       function(r) grid::convertWidth(r, "mm", valueOnly = TRUE),
       numeric(1)
     )
 
-    lwd_pt <- x$gp$lwd %||% 1
-    line_hw_mm <- (lwd_pt / 72.27 * 25.4) / 2
-    clearance <- line_hw_mm + 1.0
+    if (is_loop) {
+      path <- .self_loop_path(
+        c0x,
+        c0y,
+        grid::convertWidth(x$r_from, "mm", valueOnly = TRUE),
+        grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE),
+        grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE),
+        ox,
+        oy,
+        or,
+        x$loop_index,
+        circles = circle_at * max(circle_radius_mm)
+      )
+    } else {
+      c1x <- grid::convertX(x1_unit, "mm", valueOnly = TRUE)
+      c1y <- grid::convertY(y1_unit, "mm", valueOnly = TRUE)
+      lwd_pt <- x$gp$lwd %||% 1
+      line_hw_mm <- (lwd_pt / 72.27 * 25.4) / 2
+      clearance <- line_hw_mm + 1.0
 
-    path <- route_edge_path(
-      c0x,
-      c0y,
-      c1x,
-      c1y,
-      r_from_mm,
-      r_to_mm,
-      ox,
-      oy,
-      or,
-      clearance
-    )
+      path <- route_edge_path(
+        c0x,
+        c0y,
+        c1x,
+        c1y,
+        r_from_mm,
+        r_to_mm,
+        ox,
+        oy,
+        or,
+        clearance
+      )
+    }
   }
 
   # Create line grob (curved polyline if routed, straight line otherwise).
@@ -572,36 +599,28 @@ makeContent.caugi_edge_grob <- function(x) {
       gp = x$gp
     )
 
-    # Endpoint tangents from the first/last sampled segments, so endpoint
-    # circles sit tangent to the curve.
+    # Use the loop's port directions or the first and last sampled segments
+    # to place endpoint circles tangent to the curve.
     m <- length(path$x)
     d0 <- c(path$x[2] - path$x[1], path$y[2] - path$y[1])
     d1 <- c(path$x[m] - path$x[m - 1], path$y[m] - path$y[m - 1])
     n0 <- sqrt(sum(d0^2))
     n1 <- sqrt(sum(d1^2))
     if (n0 > 0) {
-      t0 <- d0 / n0
+      t0 <- path$t0 %||% (d0 / n0)
     }
     if (n1 > 0) {
-      t1 <- d1 / n1
+      t1 <- path$t1 %||% (d1 / n1)
     }
   }
 
-  # Add circles for o-> and o-o edges
+  # Add circles at partial edge endpoints.
   grob_list <- grid::gList(line_grob)
 
-  if (!is.null(x$edge_type)) {
-    circle_radius <- grid::unit(x$circle_size %||% 1.5, "mm")
-    circle_radius_mm <- grid::convertWidth(
-      circle_radius,
-      "mm",
-      valueOnly = TRUE
-    )
-
+  if (any(circle_at)) {
     # Place circle centers just outside the node boundary, offset by the
-    # circle radius along the (curve) tangent at each endpoint. For a routed
-    # edge the endpoints are the clipped curve ends (in mm); otherwise they are
-    # the straight-line clip points (in native units).
+    # circle radius along the tangent at each endpoint. Curves use millimeter
+    # coordinates and straight edges use native coordinates.
     if (!is.null(path)) {
       circle_x0 <- grid::unit(path$x[1] + t0[1] * circle_radius_mm, "mm")
       circle_y0 <- grid::unit(path$y[1] + t0[2] * circle_radius_mm, "mm")
@@ -630,7 +649,7 @@ makeContent.caugi_edge_grob <- function(x) {
       circle_y1 <- y1_adj
     }
 
-    if (x$edge_type == "o->" || x$edge_type == "o-o") {
+    if (circle_at[1L]) {
       grob_list <- grid::gList(
         grob_list,
         grid::circleGrob(
@@ -642,7 +661,7 @@ makeContent.caugi_edge_grob <- function(x) {
       )
     }
 
-    if (x$edge_type == "o-o" || x$edge_type == "--o") {
+    if (circle_at[2L]) {
       grob_list <- grid::gList(
         grob_list,
         grid::circleGrob(
@@ -667,11 +686,18 @@ make_edges <- function(
 ) {
   n_edges <- nrow(edges)
   edge_grobs <- grid::gList()
+  loop_counts <- integer(nrow(coords))
 
   if (n_edges > 0) {
     for (i in seq_len(n_edges)) {
       from_idx <- match(edges$from[i], coords$name)
       to_idx <- match(edges$to[i], coords$name)
+
+      loop_index <- 0L
+      if (from_idx == to_idx) {
+        loop_counts[from_idx] <- loop_counts[from_idx] + 1L
+        loop_index <- loop_counts[from_idx]
+      }
 
       x0 <- coords$x[from_idx]
       y0 <- coords$y[from_idx]
@@ -786,7 +812,8 @@ make_edges <- function(
         obstacle_x = coords$x[obstacle_idx],
         obstacle_y = coords$y[obstacle_idx],
         obstacle_r = node_radii[obstacle_idx],
-        route = isTRUE(style$route)
+        route = isTRUE(style$route),
+        loop_index = loop_index
       )
     }
   }

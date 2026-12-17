@@ -4,7 +4,100 @@
 # coordinates (in millimeters) with no dependency on grid graphics state, so
 # they can be unit tested without an open graphics device. They are used by
 # `makeContent.caugi_edge_grob()` (R/plot-grobs.R) at draw time to bend edges
-# around non-incident nodes that the straight edge would otherwise cross.
+# around non-incident nodes and draw self-loops.
+
+# Draw a cubic Bezier between two points on a node's border. The control
+# points extend along the same radii, so endpoint marks point at the node.
+.self_loop_path <- function(
+  cx,
+  cy,
+  radius,
+  width,
+  height,
+  ox,
+  oy,
+  or,
+  index,
+  circles = c(0, 0)
+) {
+  t <- seq(0, 1, length.out = 41L)
+  u <- 1 - t
+  bend <- 3 * u * t
+
+  # Widen the gap between the ports when the endpoint circles need it.
+  circle <- max(circles)
+  opening <- pi / 6
+  if (circle > 0) {
+    separation <- (circle + 0.5) / (radius + circle)
+    opening <- max(opening, asin(min(separation, sin(pi / 3))))
+  }
+  forward <- cos(opening)
+  port_x <- radius * forward
+  port_y <- radius * sin(opening)
+  # Three quarters of the handle length contributes to the loop tip.
+  # Size it to clear both the node and the circles by at least 2 mm.
+  depth <- max(radius - port_x, circle * (1 + forward))
+  min_reach <- (depth + 2) * 4 / 3
+  reach <- max(8, radius, min_reach + 1)
+
+  angles <- c(0, pi / 2, pi, -pi / 2, pi / 4, 3 * pi / 4, -3 * pi / 4, -pi / 4)
+  dx <- cos(angles)
+  dy <- sin(angles)
+  curve <- function(reach) {
+    along <- port_x + bend * reach
+    across <- (u^3 - t^3) *
+      port_y +
+      bend * (u - t) * (port_y + reach * tan(opening))
+    list(
+      x = cx + outer(along, dx) - outer(across, dy),
+      y = cy + outer(along, dy) + outer(across, dx)
+    )
+  }
+
+  path <- curve(reach)
+  ports <- outer(c(opening, -opening), angles, "+")
+  mark_x <- cx + (radius + circles) * cos(ports)
+  mark_y <- cy + (radius + circles) * sin(ports)
+
+  # The graph viewport is inset by at least the node radius. Choose among
+  # loops whose curve and marks fit, or use the side with the least overhang.
+  room <- pmin(
+    apply(rbind(path$x, mark_x - circles), 2L, min),
+    width - apply(rbind(path$x, mark_x + circles), 2L, max),
+    apply(rbind(path$y, mark_y - circles), 2L, min),
+    height - apply(rbind(path$y, mark_y + circles), 2L, max)
+  )
+  sides <- which(room >= min(-radius, max(room)))
+
+  # Shorter handles nest extra loops toward the node and keep them inside
+  # the bounds of the outer curve and its ports.
+  layer <- (index - 1L) %/% length(sides)
+  if (layer > 0L) {
+    path <- curve(min_reach + (reach - min_reach) / (layer + 1L))
+  }
+
+  if (length(ox) > 0L) {
+    clearance <- vapply(
+      sides,
+      function(i) {
+        line_gap <- .path_clearance(path$x[, i], path$y[, i], ox, oy, or)
+        mark_dist <- sqrt(
+          outer(mark_x[, i], ox, "-")^2 + outer(mark_y[, i], oy, "-")^2
+        )
+        min(line_gap, sweep(mark_dist - circles, 2L, or, "-"))
+      },
+      numeric(1)
+    )
+    sides <- sides[order(clearance, decreasing = TRUE)]
+  }
+  side <- sides[1L + (index - 1L) %% length(sides)]
+  list(
+    x = path$x[, side],
+    y = path$y[, side],
+    t0 = c(cos(ports[1L, side]), sin(ports[1L, side])),
+    t1 = -c(cos(ports[2L, side]), sin(ports[2L, side]))
+  )
+}
 
 # Distance from a point to a line segment.
 #
@@ -13,7 +106,7 @@
 # in `[0, 1]` locating the closest point on the segment
 # (`(ax, ay) + t * ((bx, by) - (ax, ay))`).
 #
-# @param px,py Point coordinates.
+# @param px,py Point coordinates, which may be vectors.
 # @param ax,ay,bx,by Segment endpoint coordinates.
 #
 # @returns A list with `dist` (numeric distance) and `t` (numeric in `[0, 1]`).
@@ -31,12 +124,24 @@
     cy <- ay
   } else {
     t <- ((px - ax) * dx + (py - ay) * dy) / l2
-    t <- max(0, min(1, t))
+    t <- pmax(0, pmin(1, t))
     cx <- ax + t * dx
     cy <- ay + t * dy
   }
 
   list(dist = sqrt((px - cx)^2 + (py - cy)^2), t = t)
+}
+
+# Minimum clearance between the drawn polyline and the obstacle circles.
+.path_clearance <- function(x, y, ox, oy, or) {
+  min(vapply(
+    seq_len(length(x) - 1L),
+    function(i) {
+      d <- .point_segment_dist(ox, oy, x[i], y[i], x[i + 1L], y[i + 1L])
+      min(d$dist - or)
+    },
+    numeric(1)
+  ))
 }
 
 # Compute a routed edge path that avoids obstructing nodes.

@@ -534,6 +534,20 @@ edge type, or per edge through the usual `edge_style` overrides:
 plot(cg_clique, layout = layout_clique, edge_style = list(route = FALSE))
 ```
 
+#### Self-Loops
+
+`plot()` draws a self-loop as a small curve beside its node. For a directed
+self-loop, the arrowhead points back into that node. Self-loops are curved
+even when you set `route = FALSE`.
+
+```{r}
+#| label: self-loops
+#| fig-height: 3
+
+cg_loop <- caugi(A %-->% A, A %-->% B, class = "UNKNOWN")
+plot(cg_loop)
+```
+
 #### Partial Edges
 
 Partial edges (`o->` and `o-o`) are rendered with circles at their endpoints to
