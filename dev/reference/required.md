@@ -36,12 +36,12 @@ Other knowledge:
 ``` r
 bk <- knowledge(A %-->% B, !(B %-->% C), !(C %-->% B))
 required(bk)
-#> <caugi object; 3 nodes, 1 edges; simple: FALSE; session=0x57b0bc09c990>
+#> <caugi object; 3 nodes, 1 edges; simple: FALSE; session=0x56b9f4c8f4d0>
 #>   graph_class: UNKNOWN
 #>   nodes: A, B, C
 #>   edges: A-->B
 forbidden(bk)
-#> <caugi object; 3 nodes, 2 edges; simple: FALSE; session=0x57b0b984d480>
+#> <caugi object; 3 nodes, 2 edges; simple: FALSE; session=0x56b9f41cef60>
 #>   graph_class: UNKNOWN
 #>   nodes: A, B, C
 #>   edges: B-->C, C-->B

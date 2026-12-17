@@ -74,12 +74,12 @@ mg <- caugi(
 )
 
 condition_marginalize(mg, latents = "U") # ADMG
-#> <caugi object; 4 nodes, 3 edges; simple: TRUE; session=0x57b0beae75e0>
+#> <caugi object; 4 nodes, 3 edges; simple: TRUE; session=0x56b9fdec2800>
 #>   graph_class: AG
 #>   nodes: A, B, X, Y
 #>   edges: A-->X, B-->Y, X<->Y
 condition_marginalize(mg, selection = "U") # DAG
-#> <caugi object; 4 nodes, 2 edges; simple: TRUE; session=0x57b0c5127cb0>
+#> <caugi object; 4 nodes, 2 edges; simple: TRUE; session=0x56b9f99371f0>
 #>   graph_class: AG
 #>   nodes: A, B, X, Y
 #>   edges: A-->X, B-->Y

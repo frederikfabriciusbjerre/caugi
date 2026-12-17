@@ -552,6 +552,21 @@ plot(cg_clique, layout = layout_clique, edge_style = list(route = FALSE))
 
 ![](visualization_files/figure-html/edge-routing-off-1.png)
 
+#### Self-Loops
+
+[`plot()`](https://caugi.org/dev/reference/plot.caugi.md) draws a
+self-loop as a small curve beside its node. For a directed self-loop,
+the arrowhead points back into that node. Self-loops are curved even
+when you set `route = FALSE`.
+
+``` r
+
+cg_loop <- caugi(A %-->% A, A %-->% B, class = "UNKNOWN")
+plot(cg_loop)
+```
+
+![](visualization_files/figure-html/self-loops-1.png)
+
 #### Partial Edges
 
 Partial edges (`o->` and `o-o`) are rendered with circles at their

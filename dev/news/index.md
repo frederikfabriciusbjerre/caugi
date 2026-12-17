@@ -271,6 +271,10 @@
 
 ### Bug Fixes
 
+- [`plot()`](https://caugi.org/dev/reference/plot.caugi.md) draws
+  self-loops as visible curves beside their nodes
+  ([\#423](https://github.com/frederikfabriciusbjerre/caugi/issues/423)).
+
 - An AG built with `simple = FALSE` no longer accepts a self-loop such
   as `A --- A` or `A <-> A`; only UNKNOWN graphs can have self-loops.
   The ADMG self-loop error names the node instead of giving its index.

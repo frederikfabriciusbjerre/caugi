@@ -49,7 +49,7 @@ Other operations:
 ``` r
 cg <- caugi(A %-->% B, class = "DAG")
 exogenize(cg, nodes = "B") # A, B
-#> <caugi object; 2 nodes, 0 edges; simple: TRUE; session=0x57b0c13214e0>
+#> <caugi object; 2 nodes, 0 edges; simple: TRUE; session=0x56b9fa3b2990>
 #>   graph_class: DAG
 #>   nodes: A, B
 #>   edges: (none)
