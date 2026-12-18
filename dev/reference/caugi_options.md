@@ -48,7 +48,7 @@ The plot options are nested under the `plot` key:
 
 - `node_style`: List of default node appearance parameters:
 
-  - `fill`: Fill color (default: `"lightgrey"`)
+  - `fill`: Fill color (default: `"white"`)
 
   - `padding`: Padding around labels in mm (default: `2`)
 
@@ -56,7 +56,7 @@ The plot options are nested under the `plot` key:
 
 - `edge_style`: List of default edge appearance parameters:
 
-  - `arrow_size`: Arrow size in mm (default: `3`)
+  - `arrow_size`: Arrow length in mm (default: `2`)
 
   - `circle_size`: Radius of endpoint circles for partial edges in mm
     (default: `1.5`)
@@ -110,7 +110,7 @@ caugi_options()
 #> 
 #> $plot$node_style
 #> $plot$node_style$fill
-#> [1] "lightgrey"
+#> [1] "white"
 #> 
 #> $plot$node_style$padding
 #> [1] 2
@@ -121,7 +121,7 @@ caugi_options()
 #> 
 #> $plot$edge_style
 #> $plot$edge_style$arrow_size
-#> [1] 3
+#> [1] 2
 #> 
 #> $plot$edge_style$circle_size
 #> [1] 1.5
@@ -155,10 +155,10 @@ caugi_options()
 #> [1] TRUE
 #> 
 #> $plot$tier_style$fill
-#> [1] "lightsteelblue"
+#> [1] "transparent"
 #> 
 #> $plot$tier_style$col
-#> [1] "transparent"
+#> [1] "gray65"
 #> 
 #> $plot$tier_style$label_style
 #> list()
@@ -182,7 +182,7 @@ caugi_options("plot")
 #> 
 #> $node_style
 #> $node_style$fill
-#> [1] "lightgrey"
+#> [1] "white"
 #> 
 #> $node_style$padding
 #> [1] 2
@@ -193,7 +193,7 @@ caugi_options("plot")
 #> 
 #> $edge_style
 #> $edge_style$arrow_size
-#> [1] 3
+#> [1] 2
 #> 
 #> $edge_style$circle_size
 #> [1] 1.5
@@ -227,10 +227,10 @@ caugi_options("plot")
 #> [1] TRUE
 #> 
 #> $tier_style$fill
-#> [1] "lightsteelblue"
+#> [1] "transparent"
 #> 
 #> $tier_style$col
-#> [1] "transparent"
+#> [1] "gray65"
 #> 
 #> $tier_style$label_style
 #> list()
@@ -255,10 +255,10 @@ caugi_options("plot", "tier_style")
 #> [1] TRUE
 #> 
 #> $fill
-#> [1] "lightsteelblue"
+#> [1] "transparent"
 #> 
 #> $col
-#> [1] "transparent"
+#> [1] "gray65"
 #> 
 #> $label_style
 #> list()
@@ -273,7 +273,7 @@ caugi_options("plot", "tier_style")
 #> [1] 4mm
 #> 
 caugi_options("plot", "node_style", "fill")
-#> [1] "lightgrey"
+#> [1] "white"
 
 # Set plot spacing
 caugi_options(plot = list(spacing = grid::unit(2, "lines")))

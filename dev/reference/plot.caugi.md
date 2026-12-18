@@ -48,8 +48,8 @@ plot(x, layout = "auto", node_style = list(),
 
   List of node styling parameters. Supports:
 
-  - Appearance (passed to `gpar()`): `fill`, `col`, `lwd`, `lty`,
-    `alpha`
+  - Appearance (passed to `gpar()`): `fill` (default `"white"`), `col`,
+    `lwd`, `lty`, `alpha`
 
   - Geometry: `padding` (text padding inside nodes in mm, default 2),
     `size` (node size multiplier, default 1)
@@ -68,7 +68,7 @@ plot(x, layout = "auto", node_style = list(),
     `fill`. Arrowhead `fill` defaults to the final edge `col` (or black
     if unset).
 
-  - Geometry: `arrow_size` (arrow length in mm, default 3),
+  - Geometry: `arrow_size` (arrow length in mm, default 2),
     `circle_size` (radius of endpoint circles for partial edges in mm,
     default 1.5), `route` (logical, default `TRUE`; when `TRUE`, edges
     automatically bend around non-incident nodes they would otherwise
@@ -98,11 +98,11 @@ plot(x, layout = "auto", node_style = list(),
   List of tier box styling parameters, used when `tiers` is given.
   Supports:
 
-  - Display: `boxes` (draw a box around each tier, default `TRUE`) and
-    `labels` (see below)
+  - Display: `boxes` (draw a rounded box around each tier, default
+    `TRUE`) and `labels` (see below)
 
-  - Appearance (passed to `gpar()`): `fill`, `col` (border color),
-    `lwd`, `lty`, `alpha`
+  - Appearance (passed to `gpar()`): `fill` (default `"transparent"`),
+    `col` (border color, default `"gray65"`), `lwd`, `lty`, `alpha`
 
   - Geometry: `padding` (padding around tier nodes, a
     [`grid::unit()`](https://rdrr.io/r/grid/unit.html) or a number in mm

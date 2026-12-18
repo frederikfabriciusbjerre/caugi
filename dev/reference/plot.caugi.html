@@ -92,7 +92,8 @@ outlines at the drawing panel's size.</p></dd>
 
 
 <dt id="arg-node-style">node_style<a class="anchor" aria-label="anchor" href="#arg-node-style"></a></dt>
-<dd><p>List of node styling parameters. Supports:</p><ul><li><p>Appearance (passed to <code>gpar()</code>): <code>fill</code>, <code>col</code>, <code>lwd</code>, <code>lty</code>, <code>alpha</code></p></li>
+<dd><p>List of node styling parameters. Supports:</p><ul><li><p>Appearance (passed to <code>gpar()</code>): <code>fill</code> (default <code>"white"</code>), <code>col</code>,
+<code>lwd</code>, <code>lty</code>, <code>alpha</code></p></li>
 <li><p>Geometry: <code>padding</code> (text padding inside nodes in mm, default 2),
 <code>size</code> (node size multiplier, default 1)</p></li>
 <li><p>Local overrides via <code>by_node</code>: a named list of nodes with their
@@ -106,7 +107,7 @@ own style lists, e.g.
 or per-type options via <code>directed</code>, <code>undirected</code>, <code>bidirected</code>, <code>partial</code>.
 Supports:</p><ul><li><p>Appearance (passed to <code>gpar()</code>): <code>col</code>, <code>lwd</code>, <code>lty</code>, <code>alpha</code>, <code>fill</code>.
 Arrowhead <code>fill</code> defaults to the final edge <code>col</code> (or black if unset).</p></li>
-<li><p>Geometry: <code>arrow_size</code> (arrow length in mm, default 3), <code>circle_size</code>
+<li><p>Geometry: <code>arrow_size</code> (arrow length in mm, default 2), <code>circle_size</code>
 (radius of endpoint circles for partial edges in mm, default 1.5),
 <code>route</code> (logical, default <code>TRUE</code>; when <code>TRUE</code>, edges automatically bend
 around non-incident nodes they would otherwise pass through)</p></li>
@@ -128,10 +129,10 @@ settings.</p></li>
 
 <dt id="arg-tier-style">tier_style<a class="anchor" aria-label="anchor" href="#arg-tier-style"></a></dt>
 <dd><p>List of tier box styling parameters, used when <code>tiers</code> is
-given. Supports:</p><ul><li><p>Display: <code>boxes</code> (draw a box around each tier, default <code>TRUE</code>) and
+given. Supports:</p><ul><li><p>Display: <code>boxes</code> (draw a rounded box around each tier, default <code>TRUE</code>) and
 <code>labels</code> (see below)</p></li>
-<li><p>Appearance (passed to <code>gpar()</code>): <code>fill</code>, <code>col</code> (border color), <code>lwd</code>,
-<code>lty</code>, <code>alpha</code></p></li>
+<li><p>Appearance (passed to <code>gpar()</code>): <code>fill</code> (default <code>"transparent"</code>),
+<code>col</code> (border color, default <code>"gray65"</code>), <code>lwd</code>, <code>lty</code>, <code>alpha</code></p></li>
 <li><p>Geometry: <code>padding</code> (padding around tier nodes, a <code><a href="https://rdrr.io/r/grid/unit.html" class="external-link">grid::unit()</a></code> or a
 number in mm like node padding, default 4 mm)</p></li>
 <li><p>Labels: <code>labels</code> (logical or character vector). If <code>TRUE</code>, uses tier names

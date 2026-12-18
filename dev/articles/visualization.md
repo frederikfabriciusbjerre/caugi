@@ -627,8 +627,8 @@ Available label style parameters (passed to
 
 ### Styling Tiered Layouts
 
-By default, tiered layouts are plotted with boxes around each tier and
-labels indicating the tier names (if provided).
+By default, tiered layouts are plotted with rounded gray outlines around
+each tier and labels indicating the tier names (if provided).
 
 ``` r
 
@@ -1014,7 +1014,7 @@ caugi_options()
 #> 
 #> $plot$node_style
 #> $plot$node_style$fill
-#> [1] "lightgrey"
+#> [1] "white"
 #> 
 #> $plot$node_style$padding
 #> [1] 2
@@ -1025,7 +1025,7 @@ caugi_options()
 #> 
 #> $plot$edge_style
 #> $plot$edge_style$arrow_size
-#> [1] 3
+#> [1] 2
 #> 
 #> $plot$edge_style$circle_size
 #> [1] 1.5
@@ -1059,10 +1059,10 @@ caugi_options()
 #> [1] TRUE
 #> 
 #> $plot$tier_style$fill
-#> [1] "lightsteelblue"
+#> [1] "transparent"
 #> 
 #> $plot$tier_style$col
-#> [1] "transparent"
+#> [1] "gray65"
 #> 
 #> $plot$tier_style$label_style
 #> list()
@@ -1083,7 +1083,7 @@ caugi_options("plot")
 #> 
 #> $node_style
 #> $node_style$fill
-#> [1] "lightgrey"
+#> [1] "white"
 #> 
 #> $node_style$padding
 #> [1] 2
@@ -1094,7 +1094,7 @@ caugi_options("plot")
 #> 
 #> $edge_style
 #> $edge_style$arrow_size
-#> [1] 3
+#> [1] 2
 #> 
 #> $edge_style$circle_size
 #> [1] 1.5
@@ -1128,10 +1128,10 @@ caugi_options("plot")
 #> [1] TRUE
 #> 
 #> $tier_style$fill
-#> [1] "lightsteelblue"
+#> [1] "transparent"
 #> 
 #> $tier_style$col
-#> [1] "transparent"
+#> [1] "gray65"
 #> 
 #> $tier_style$label_style
 #> list()

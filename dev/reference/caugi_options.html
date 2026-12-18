@@ -84,11 +84,11 @@ It is the default of the <code>open</code> argument of <code><a href="ancestors.
 <code><a href="anteriors.html">anteriors()</a></code> and <code><a href="posteriors.html">posteriors()</a></code>, so pass <code>open</code> to those instead.</p>
 <p>The plot options are nested under the <code>plot</code> key:</p><ul><li><p><code>spacing</code>: A <code><a href="https://rdrr.io/r/grid/unit.html" class="external-link">grid::unit()</a></code> controlling space between composed plots
 (default: <code>grid::unit(1, "lines")</code>)</p></li>
-<li><p><code>node_style</code>: List of default node appearance parameters:</p><ul><li><p><code>fill</code>: Fill color (default: <code>"lightgrey"</code>)</p></li>
+<li><p><code>node_style</code>: List of default node appearance parameters:</p><ul><li><p><code>fill</code>: Fill color (default: <code>"white"</code>)</p></li>
 <li><p><code>padding</code>: Padding around labels in mm (default: <code>2</code>)</p></li>
 <li><p><code>size</code>: Size multiplier (default: <code>1</code>)</p></li>
 </ul></li>
-<li><p><code>edge_style</code>: List of default edge appearance parameters:</p><ul><li><p><code>arrow_size</code>: Arrow size in mm (default: <code>3</code>)</p></li>
+<li><p><code>edge_style</code>: List of default edge appearance parameters:</p><ul><li><p><code>arrow_size</code>: Arrow length in mm (default: <code>2</code>)</p></li>
 <li><p><code>circle_size</code>: Radius of endpoint circles for partial edges in mm (default: <code>1.5</code>)</p></li>
 <li><p><code>fill</code>: Arrowhead fill color (default: <code>NULL</code>, which uses the edge <code>col</code>,
 or <code>"black"</code> if <code>col</code> is unset)</p></li>
@@ -126,7 +126,7 @@ available graphical parameters</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $plot$node_style</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $plot$node_style$fill</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "lightgrey"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "white"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $plot$node_style$padding</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
@@ -137,7 +137,7 @@ available graphical parameters</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $plot$edge_style</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $plot$edge_style$arrow_size</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $plot$edge_style$circle_size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.5</span>
@@ -171,10 +171,10 @@ available graphical parameters</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $plot$tier_style$fill</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "lightsteelblue"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "transparent"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $plot$tier_style$col</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "transparent"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "gray65"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $plot$tier_style$label_style</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> list()</span>
@@ -198,7 +198,7 @@ available graphical parameters</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $node_style</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $node_style$fill</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "lightgrey"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "white"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $node_style$padding</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
@@ -209,7 +209,7 @@ available graphical parameters</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $edge_style</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $edge_style$arrow_size</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $edge_style$circle_size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.5</span>
@@ -243,10 +243,10 @@ available graphical parameters</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $tier_style$fill</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "lightsteelblue"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "transparent"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $tier_style$col</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "transparent"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "gray65"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $tier_style$label_style</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> list()</span>
@@ -271,10 +271,10 @@ available graphical parameters</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $fill</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "lightsteelblue"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "transparent"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $col</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "transparent"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "gray65"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $label_style</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> list()</span>
@@ -289,7 +289,7 @@ available graphical parameters</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4mm</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">caugi_options</span><span class="op">(</span><span class="st">"plot"</span>, <span class="st">"node_style"</span>, <span class="st">"fill"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "lightgrey"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "white"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Set plot spacing</span></span></span>
 <span class="r-in"><span><span class="fu">caugi_options</span><span class="op">(</span>plot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>spacing <span class="op">=</span> <span class="fu">grid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">2</span>, <span class="st">"lines"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
