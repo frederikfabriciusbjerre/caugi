@@ -1014,6 +1014,63 @@ test_that("plot renders o-o edge circles at both ends", {
   expect_s7_class(p2, caugi_plot)
 })
 
+test_that("reciprocal edges follow separate symmetric curves", {
+  cg <- caugi(A %-->% B, B %-->% A, class = "UNKNOWN")
+  layout <- data.frame(name = c("A", "B"), x = c(0, 1), y = 0)
+
+  pdf(NULL)
+  on.exit(dev.off())
+  for (route in c(TRUE, FALSE)) {
+    print(plot(cg, layout = layout, edge_style = list(route = route)))
+    grid::grid.force()
+    a <- grid::grid.get("edge.1")$children[[1L]]
+    b <- grid::grid.get("edge.2")$children[[1L]]
+    expect_gt(length(a$x), 2L)
+    expect_equal(as.numeric(a$x), rev(as.numeric(b$x)))
+    y_sum <- as.numeric(a$y) + rev(as.numeric(b$y))
+    expect_equal(diff(range(y_sum)), 0, tolerance = 1e-8)
+    expect_gt(min(as.numeric(a$y)), max(as.numeric(b$y)))
+    expect_identical(a$arrow, b$arrow)
+  }
+})
+
+test_that("three parallel edges retain a straight middle edge and endpoint marks", {
+  cg <- caugi(A %-->% B, A %<->% B, B %-->% A, class = "UNKNOWN")
+  layout <- data.frame(name = c("A", "B"), x = c(0, 1), y = 0)
+
+  pdf(NULL)
+  on.exit(dev.off())
+  print(plot(cg, layout = layout))
+  grid::grid.force()
+  a <- grid::grid.get("edge.1")$children[[1L]]
+  middle <- grid::grid.get("edge.2")$children[[1L]]
+  b <- grid::grid.get("edge.3")$children[[1L]]
+  expect_length(middle$x, 2L)
+  expect_equal(
+    middle$arrow,
+    grid::arrow(length = grid::unit(2, "mm"), ends = "both", type = "closed")
+  )
+  expect_gt(length(a$x), 2L)
+  expect_gt(length(b$x), 2L)
+
+  cg <- caugi(A %o->% B, A %o-o% B, class = "UNKNOWN")
+  print(plot(
+    cg,
+    layout = layout,
+    edge_style = list(partial = list(circle_size = 2))
+  ))
+  grid::grid.force()
+  a <- grid::grid.get("edge.1")$children
+  b <- grid::grid.get("edge.2")$children
+  expect_gt(length(a[[1L]]$x), 2L)
+  expect_gt(length(b[[1L]]$x), 2L)
+  expect_length(a, 2L)
+  expect_length(b, 3L)
+  expect_equal(a[[2L]]$r, grid::unit(2, "mm"))
+  expect_equal(b[[2L]]$r, grid::unit(2, "mm"))
+  expect_false(identical(a[[2L]]$y, b[[2L]]$y))
+})
+
 test_that("plot draws directed self-loops across layouts", {
   cg <- caugi(A %-->% A, A %-->% B, class = "UNKNOWN")
   coincident <- data.frame(name = c("A", "B"), x = c(0, 0), y = c(0, 0))

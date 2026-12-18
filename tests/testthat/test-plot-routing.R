@@ -87,6 +87,84 @@ test_that("route_edge_path returns NULL when there are no obstacles", {
   expect_null(path)
 })
 
+test_that("parallel edge paths are symmetric and retain distinct node ports", {
+  route <- function(offset) {
+    route_edge_path(
+      0,
+      0,
+      60,
+      0,
+      3,
+      5,
+      ox = numeric(),
+      oy = numeric(),
+      or = numeric(),
+      clearance = 1,
+      parallel_offset = offset,
+      parallel_span = 1
+    )
+  }
+  upper <- route(1)
+  lower <- route(-1)
+  expect_equal(upper$x, lower$x)
+  expect_equal(upper$y, -lower$y)
+  expect_gt(min(upper$y), 0)
+  expect_equal(sqrt(upper$x[1]^2 + upper$y[1]^2), 3)
+  expect_equal(sqrt((tail(upper$x, 1) - 60)^2 + tail(upper$y, 1)^2), 5)
+  expect_null(route(0))
+})
+
+test_that("parallel edges stay separated when routing around an obstacle", {
+  paths <- lapply(c(-1, 0, 1), function(offset) {
+    route_edge_path(
+      0,
+      0,
+      50,
+      0,
+      3,
+      3,
+      ox = 25,
+      oy = 0,
+      or = 4,
+      clearance = 1,
+      parallel_offset = offset,
+      parallel_span = 1
+    )
+  })
+  expect_true(all(vapply(
+    paths,
+    function(path) {
+      .path_clearance(path$x, path$y, 25, 0, 4) >= 1
+    },
+    logical(1)
+  )))
+  midpoints <- vapply(paths, function(path) mean(path$y[20:21]), numeric(1))
+  expect_true(all(diff(midpoints) > 0))
+})
+
+test_that("parallel paths bend inward at the edge of the viewport", {
+  paths <- lapply(c(-0.5, 0.5), function(offset) {
+    route_edge_path(
+      0,
+      40,
+      100,
+      40,
+      3,
+      3,
+      ox = numeric(),
+      oy = numeric(),
+      or = numeric(),
+      clearance = 1,
+      parallel_offset = offset,
+      parallel_span = 0.5,
+      viewport = c(100, 40)
+    )
+  })
+  expect_gte(min(paths[[1L]]$y), 0)
+  expect_lte(max(paths[[2L]]$y), 43)
+  expect_lt(max(paths[[1L]]$y), min(paths[[2L]]$y))
+})
+
 test_that("route_edge_path bends the curve clear of an on-segment obstacle", {
   ox <- 5
   oy <- 0

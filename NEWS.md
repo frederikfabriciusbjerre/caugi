@@ -187,6 +187,8 @@
 
 ## Bug Fixes
 
+* `plot()` separates parallel edges with gentle curves (#426).
+
 * `plot()` accounts for label font settings when sizing nodes (#431).
 
 * `plot()` draws self-loops as visible curves beside their nodes (#423).

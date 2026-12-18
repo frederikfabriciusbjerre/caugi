@@ -534,6 +534,21 @@ edge type, or per edge through the usual `edge_style` overrides:
 plot(cg_clique, layout = layout_clique, edge_style = list(route = FALSE))
 ```
 
+#### Parallel Edges
+
+When two nodes share several edges, `plot()` draws them on separate,
+evenly spaced curves. Reciprocal directed edges are easy to distinguish from
+a single bidirected edge. Parallel edges remain separated when
+`route = FALSE`.
+
+```{r}
+#| label: parallel-edges
+#| fig-height: 3
+
+cg_parallel <- caugi(A %-->% B, B %-->% A, A %<->% B, class = "UNKNOWN")
+plot(cg_parallel)
+```
+
 #### Self-Loops
 
 `plot()` draws a self-loop as a small curve beside its node. For a directed

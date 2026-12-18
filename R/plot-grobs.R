@@ -531,8 +531,10 @@ makeContent.caugi_edge_grob <- function(x) {
   }
 
   is_loop <- isTRUE(x$loop_index > 0L)
+  parallel_span <- x$parallel_span %||% 0
+  parallel <- parallel_span > 0 && length_mm > 0
   route <- isTRUE(x$route) && length_mm > 0 && length(x$obstacle_x) > 0
-  if (is_loop || route) {
+  if (is_loop || route || parallel) {
     c0x <- grid::convertX(x0_unit, "mm", valueOnly = TRUE)
     c0y <- grid::convertY(y0_unit, "mm", valueOnly = TRUE)
 
@@ -566,20 +568,42 @@ makeContent.caugi_edge_grob <- function(x) {
       c1y <- grid::convertY(y1_unit, "mm", valueOnly = TRUE)
       lwd_pt <- x$gp$lwd %||% 1
       line_hw_mm <- (lwd_pt / 72.27 * 25.4) / 2
-      clearance <- line_hw_mm + 1.0
+      clearance <- x$parallel_clearance %||% (line_hw_mm + 1.0)
+
+      # Use the same chord direction for every edge in a parallel group.
+      # Reverse the sampled path afterward to preserve its endpoint marks.
+      reverse <- isTRUE(x$parallel_reverse)
+      ends <- if (reverse) c(2L, 1L) else c(1L, 2L)
+      cx <- c(c0x, c1x)[ends]
+      cy <- c(c0y, c1y)[ends]
+      radii <- c(r_from_mm, r_to_mm)[ends]
 
       path <- route_edge_path(
-        c0x,
-        c0y,
-        c1x,
-        c1y,
-        r_from_mm,
-        r_to_mm,
-        ox,
-        oy,
-        or,
-        clearance
+        cx[1L],
+        cy[1L],
+        cx[2L],
+        cy[2L],
+        radii[1L],
+        radii[2L],
+        if (route) ox else numeric(),
+        if (route) oy else numeric(),
+        if (route) or else numeric(),
+        clearance,
+        parallel_offset = x$parallel_offset %||% 0,
+        parallel_span = parallel_span,
+        viewport = if (parallel) {
+          c(
+            grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE),
+            grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE)
+          )
+        } else {
+          c(Inf, Inf)
+        }
       )
+      if (reverse && !is.null(path)) {
+        path$x <- rev(path$x)
+        path$y <- rev(path$y)
+      }
     }
   }
 
@@ -687,11 +711,13 @@ make_edges <- function(
   n_edges <- nrow(edges)
   edge_grobs <- grid::gList()
   loop_counts <- integer(nrow(coords))
+  from <- match(edges$from, coords$name)
+  to <- match(edges$to, coords$name)
 
   if (n_edges > 0) {
     for (i in seq_len(n_edges)) {
-      from_idx <- match(edges$from[i], coords$name)
-      to_idx <- match(edges$to[i], coords$name)
+      from_idx <- from[i]
+      to_idx <- to[i]
 
       loop_index <- 0L
       if (from_idx == to_idx) {
@@ -815,6 +841,33 @@ make_edges <- function(
         route = isTRUE(style$route),
         loop_index = loop_index
       )
+    }
+  }
+
+  # Group distinct-node edges by their unordered pair of endpoints.
+  # Place symmetric edge types between the two directed orientations.
+  pairs <- paste(pmin(from, to), pmax(from, to))
+  parallel <- which(
+    from != to & (duplicated(pairs) | duplicated(pairs, fromLast = TRUE))
+  )
+  for (group in split(parallel, pairs[parallel])) {
+    reverse <- from[group] > to[group]
+    symmetric <- edges$edge[group] %in% c("---", "<->", "o-o")
+    group <- group[order(ifelse(symmetric, 1L, 2L * reverse))]
+    offsets <- (length(group) + 1) / 2 - seq_along(group)
+    span <- max(abs(offsets))
+    lwd <- max(vapply(
+      group,
+      function(i) edge_grobs[[i]]$gp$lwd %||% 1,
+      numeric(1)
+    ))
+    clearance <- 1 + lwd / 72.27 * 25.4 / 2
+    for (j in seq_along(group)) {
+      i <- group[j]
+      edge_grobs[[i]]$parallel_offset <- offsets[j]
+      edge_grobs[[i]]$parallel_span <- span
+      edge_grobs[[i]]$parallel_reverse <- from[i] > to[i]
+      edge_grobs[[i]]$parallel_clearance <- clearance
     }
   }
 
