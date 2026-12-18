@@ -604,8 +604,8 @@ Available label style parameters (passed to `gpar()`):
 
 ### Styling Tiered Layouts
 
-By default, tiered layouts are plotted with boxes around each tier and labels
-indicating the tier names (if provided).
+By default, tiered layouts are plotted with rounded gray outlines around each
+tier and labels indicating the tier names (if provided).
 
 ```{r}
 #| label: tiered-boxes-basic

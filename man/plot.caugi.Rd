@@ -30,7 +30,8 @@ outlines at the drawing panel's size.}
 
 \item{node_style}{List of node styling parameters. Supports:
 \itemize{
-\item Appearance (passed to \code{gpar()}): \code{fill}, \code{col}, \code{lwd}, \code{lty}, \code{alpha}
+\item Appearance (passed to \code{gpar()}): \code{fill} (default \code{"white"}), \code{col},
+\code{lwd}, \code{lty}, \code{alpha}
 \item Geometry: \code{padding} (text padding inside nodes in mm, default 2),
 \code{size} (node size multiplier, default 1)
 \item Local overrides via \code{by_node}: a named list of nodes with their
@@ -44,7 +45,7 @@ Supports:
 \itemize{
 \item Appearance (passed to \code{gpar()}): \code{col}, \code{lwd}, \code{lty}, \code{alpha}, \code{fill}.
 Arrowhead \code{fill} defaults to the final edge \code{col} (or black if unset).
-\item Geometry: \code{arrow_size} (arrow length in mm, default 3), \code{circle_size}
+\item Geometry: \code{arrow_size} (arrow length in mm, default 2), \code{circle_size}
 (radius of endpoint circles for partial edges in mm, default 1.5),
 \code{route} (logical, default \code{TRUE}; when \code{TRUE}, edges automatically bend
 around non-incident nodes they would otherwise pass through)
@@ -70,10 +71,10 @@ settings.
 \item{tier_style}{List of tier box styling parameters, used when \code{tiers} is
 given. Supports:
 \itemize{
-\item Display: \code{boxes} (draw a box around each tier, default \code{TRUE}) and
+\item Display: \code{boxes} (draw a rounded box around each tier, default \code{TRUE}) and
 \code{labels} (see below)
-\item Appearance (passed to \code{gpar()}): \code{fill}, \code{col} (border color), \code{lwd},
-\code{lty}, \code{alpha}
+\item Appearance (passed to \code{gpar()}): \code{fill} (default \code{"transparent"}),
+\code{col} (border color, default \code{"gray65"}), \code{lwd}, \code{lty}, \code{alpha}
 \item Geometry: \code{padding} (padding around tier nodes, a \code{\link[grid:unit]{grid::unit()}} or a
 number in mm like node padding, default 4 mm)
 \item Labels: \code{labels} (logical or character vector). If \code{TRUE}, uses tier names

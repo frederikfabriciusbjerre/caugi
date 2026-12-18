@@ -490,14 +490,20 @@ test_that("tier boxes work with by_tier numeric indices", {
   })
 })
 
-test_that("tier boxes default to FALSE", {
+test_that("tier boxes default to rounded gray outlines", {
   cg <- caugi(A %-->% B, B %-->% C)
   tiers <- list("A", "B", "C")
 
-  # Should not error even if tier_style provided but boxes = FALSE
-  expect_no_error({
-    p <- plot(cg, tiers = tiers, tier_style = list(fill = "red"))
-  })
+  pdf(NULL)
+  on.exit(dev.off())
+
+  p <- plot(cg, tiers = tiers)
+  box <- grid::getGrob(p@grob, "tier_box_1")
+  expect_s3_class(box, "roundrect")
+  expect_equal(box$gp$fill, "transparent")
+  expect_equal(box$gp$col, "gray65")
+  expect_equal(box$r, min(grid::unit(2, "mm"), grid::unit(0.5, "snpc")))
+  expect_no_error(print(p))
 })
 
 test_that("tier labels work with tier names", {

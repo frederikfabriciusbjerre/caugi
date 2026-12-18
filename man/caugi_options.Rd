@@ -36,13 +36,13 @@ The plot options are nested under the \code{plot} key:
 (default: \code{grid::unit(1, "lines")})
 \item \code{node_style}: List of default node appearance parameters:
 \itemize{
-\item \code{fill}: Fill color (default: \code{"lightgrey"})
+\item \code{fill}: Fill color (default: \code{"white"})
 \item \code{padding}: Padding around labels in mm (default: \code{2})
 \item \code{size}: Size multiplier (default: \code{1})
 }
 \item \code{edge_style}: List of default edge appearance parameters:
 \itemize{
-\item \code{arrow_size}: Arrow size in mm (default: \code{3})
+\item \code{arrow_size}: Arrow length in mm (default: \code{2})
 \item \code{circle_size}: Radius of endpoint circles for partial edges in mm (default: \code{1.5})
 \item \code{fill}: Arrowhead fill color (default: \code{NULL}, which uses the edge \code{col},
 or \code{"black"} if \code{col} is unset)

@@ -150,11 +150,12 @@ make_tiers <- function(
 
     # Only create box grob if boxes are enabled
     if (isTRUE(do_boxes)) {
-      tier_grobs[[i]] <- grid::rectGrob(
+      tier_grobs[[i]] <- grid::roundrectGrob(
         x = x_min,
         y = y_mid,
         width = w,
         height = h,
+        r = min(grid::unit(2, "mm"), grid::unit(0.5, "snpc")),
         just = c("left", "center"),
         gp = do.call(grid::gpar, gpar_params),
         name = paste0("tier_box_", i)
