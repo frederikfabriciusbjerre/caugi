@@ -275,6 +275,10 @@
 
 ### Bug Fixes
 
+- [`plot()`](https://caugi.org/dev/reference/plot.caugi.md) separates
+  parallel edges with gentle curves
+  ([\#426](https://github.com/frederikfabriciusbjerre/caugi/issues/426)).
+
 - [`plot()`](https://caugi.org/dev/reference/plot.caugi.md) accounts for
   label font settings when sizing nodes
   ([\#431](https://github.com/frederikfabriciusbjerre/caugi/issues/431)).

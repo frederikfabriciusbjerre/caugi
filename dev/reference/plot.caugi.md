@@ -5,7 +5,8 @@ the graph has not been built yet, it will be built automatically before
 plotting. This implementation uses idiomatic grid graphics with
 viewports for proper coordinate handling. Self-loops are drawn as small
 curves beside their nodes, with arrowheads and circles according to
-their edge type.
+their edge type. Parallel edges between distinct nodes are drawn on
+separate curves.
 
 ## Usage
 

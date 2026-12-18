@@ -91,7 +91,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/plot.caugi.html">plot()</a></code> accounts for label font settings when sizing nodes (<a href="https://github.com/frederikfabriciusbjerre/caugi/issues/431" class="external-link">#431</a>).</p></li>
+<ul><li><p><code><a href="../reference/plot.caugi.html">plot()</a></code> separates parallel edges with gentle curves (<a href="https://github.com/frederikfabriciusbjerre/caugi/issues/426" class="external-link">#426</a>).</p></li>
+<li><p><code><a href="../reference/plot.caugi.html">plot()</a></code> accounts for label font settings when sizing nodes (<a href="https://github.com/frederikfabriciusbjerre/caugi/issues/431" class="external-link">#431</a>).</p></li>
 <li><p><code><a href="../reference/plot.caugi.html">plot()</a></code> draws self-loops as visible curves beside their nodes (<a href="https://github.com/frederikfabriciusbjerre/caugi/issues/423" class="external-link">#423</a>).</p></li>
 <li><p><code><a href="../reference/plot.caugi.html">plot()</a></code> separates nearby nodes in automatic Sugiyama, Fruchterman-Reingold, and Kamada-Kawai layouts, then fits and centers the adjusted graph in the drawing panel (<a href="https://github.com/frederikfabriciusbjerre/caugi/issues/664" class="external-link">#664</a>).</p></li>
 <li><p>An AG built with <code>simple = FALSE</code> no longer accepts a self-loop such as <code>A --- A</code> or <code>A &lt;-&gt; A</code>; only UNKNOWN graphs can have self-loops. The ADMG self-loop error names the node instead of giving its index.</p></li>

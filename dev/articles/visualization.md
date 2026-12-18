@@ -552,6 +552,22 @@ plot(cg_clique, layout = layout_clique, edge_style = list(route = FALSE))
 
 ![](visualization_files/figure-html/edge-routing-off-1.png)
 
+#### Parallel Edges
+
+When two nodes share several edges,
+[`plot()`](https://caugi.org/dev/reference/plot.caugi.md) draws them on
+separate, evenly spaced curves. Reciprocal directed edges are easy to
+distinguish from a single bidirected edge. Parallel edges remain
+separated when `route = FALSE`.
+
+``` r
+
+cg_parallel <- caugi(A %-->% B, B %-->% A, A %<->% B, class = "UNKNOWN")
+plot(cg_parallel)
+```
+
+![](visualization_files/figure-html/parallel-edges-1.png)
+
 #### Self-Loops
 
 [`plot()`](https://caugi.org/dev/reference/plot.caugi.md) draws a
