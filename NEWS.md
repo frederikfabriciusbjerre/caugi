@@ -186,6 +186,10 @@
 
 * `plot()` draws self-loops as visible curves beside their nodes (#423).
 
+* `plot()` separates nearby nodes in automatic Sugiyama, Fruchterman-Reingold,
+  and Kamada-Kawai layouts, then fits and centers the adjusted graph in the
+  drawing panel (#664).
+
 * An AG built with `simple = FALSE` no longer accepts a self-loop such as
   `A --- A` or `A <-> A`; only UNKNOWN graphs can have self-loops. The ADMG
   self-loop error names the node instead of giving its index.

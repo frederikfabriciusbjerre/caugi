@@ -225,6 +225,110 @@ test_that("plot.caugi applies margins and title padding", {
   )
 })
 
+test_that("automatic plots leave room for long labels at column width", {
+  dag <- caugi(
+    from = c("Age", "Age", "Activity", "Activity", "Fitness"),
+    edge = rep("-->", 5),
+    to = c(
+      "Activity",
+      "Blood pressure",
+      "Blood pressure",
+      "Fitness",
+      "Blood pressure"
+    ),
+    class = "DAG"
+  )
+  chain <- caugi(
+    from = c("Baseline health", "Physical activity"),
+    edge = c("-->", "-->"),
+    to = c("Physical activity", "Blood pressure"),
+    class = "DAG"
+  )
+
+  pdf(NULL, width = 180 / 25.4, height = 106 / 25.4, pointsize = 7)
+  on.exit(dev.off())
+
+  clearance <- function(
+    p,
+    cg,
+    scale = 0.5,
+    expected_asp = NULL,
+    fills_panel = FALSE
+  ) {
+    grid::grid.newpage()
+    grid::pushViewport(grid::viewport(width = scale, height = scale))
+    plot(p, newpage = FALSE)
+    grid::grid.force()
+    grid::seekViewport("caugi.vp")
+    on.exit(grid::upViewport(0))
+
+    if (!is.null(expected_asp)) {
+      width <- grid::convertWidth(grid::unit(1, "native"), "mm", TRUE)
+      height <- grid::convertHeight(grid::unit(1, "native"), "mm", TRUE)
+      expect_equal(height / width, expected_asp)
+    }
+
+    positions <- vapply(
+      seq_len(nrow(nodes(cg))),
+      function(i) {
+        node <- grid::grid.get(paste0("node.", i))
+        c(
+          grid::convertX(node$x, "mm", valueOnly = TRUE),
+          grid::convertY(node$y, "mm", valueOnly = TRUE),
+          grid::convertWidth(node$r, "mm", valueOnly = TRUE)
+        )
+      },
+      numeric(3)
+    )
+    radii <- positions[3, ]
+    if (fills_panel) {
+      width <- grid::convertWidth(grid::unit(1, "npc"), "mm", TRUE)
+      height <- grid::convertHeight(grid::unit(1, "npc"), "mm", TRUE)
+      radius <- max(radii)
+      expect_equal(
+        range(positions[1, ] - radii, positions[1, ] + radii),
+        c(-radius, width + radius)
+      )
+      expect_equal(
+        range(positions[2, ] - radii, positions[2, ] + radii),
+        c(-radius, height + radius)
+      )
+    }
+
+    distances <- as.matrix(stats::dist(t(positions[1:2, ])))
+    gaps <- distances - outer(radii, radii, "+")
+
+    # The shifted circles and the edges must use the same centers.
+    edge <- grid::grid.get("edge.1")
+    endpoints <- match(
+      c(edges(cg)$from[1], edges(cg)$to[1]),
+      nodes(cg)$name
+    )
+    expect_equal(
+      grid::convertX(grid::unit(c(edge$x0, edge$x1), "native"), "mm", TRUE),
+      unname(positions[1, endpoints])
+    )
+    expect_equal(
+      grid::convertY(grid::unit(c(edge$y0, edge$y1), "native"), "mm", TRUE),
+      unname(positions[2, endpoints])
+    )
+    min(gaps[lower.tri(gaps)])
+  }
+
+  for (cg in list(dag, chain)) {
+    automatic <- plot(cg)
+    manual <- plot(cg, layout = caugi_layout(cg))
+    expect_gt(clearance(automatic, cg, fills_panel = TRUE), 2.9)
+    expect_lt(clearance(manual, cg), 0)
+    expect_equal(
+      clearance(automatic, cg, scale = 1),
+      clearance(manual, cg, scale = 1)
+    )
+  }
+
+  expect_gt(clearance(plot(dag, asp = 1), dag, expected_asp = 1), 0)
+})
+
 test_that("plot.caugi omits title spacing when main is NULL", {
   cg <- caugi(A %-->% B)
 

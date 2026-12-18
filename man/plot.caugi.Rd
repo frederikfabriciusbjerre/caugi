@@ -22,7 +22,11 @@ layout.}
 \item A layout function, called with \code{x} and any additional arguments
 passed via \code{...}, that returns a data.frame like \code{\link[=caugi_layout]{caugi_layout()}}.
 \item A pre-computed layout data.frame with columns \code{name}, \code{x}, and \code{y}.
-}}
+}
+
+With automatic Sugiyama, Fruchterman-Reingold, and Kamada-Kawai layouts,
+plotting can move neighboring nodes to make room for their labels and
+outlines at the drawing panel's size.}
 
 \item{node_style}{List of node styling parameters. Supports:
 \itemize{
