@@ -127,6 +127,7 @@ plotting. This implementation uses idiomatic grid graphics with viewports
 for proper coordinate handling.
 Self-loops are drawn as small curves beside their nodes, with arrowheads
 and circles according to their edge type.
+Parallel edges between distinct nodes are drawn on separate curves.
 }
 \examples{
 cg <- caugi(
