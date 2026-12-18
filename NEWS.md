@@ -146,7 +146,8 @@
 
 ## Improvements
 
-* `plot()` uses white node fills and 2 mm arrowheads by default.
+* `plot()` uses white node fills, 2 mm arrowheads, and rounded gray outlines
+  around tiers by default.
 
 * `caugi_options()` checks what it sets: an unknown option name, or a value of
   another kind than its default, such as a string for a number, now errors

@@ -54,10 +54,10 @@
 #'     `fontfamily`, `cex`
 #' @param tier_style List of tier box styling parameters, used when `tiers` is
 #'   given. Supports:
-#'   * Display: `boxes` (draw a box around each tier, default `TRUE`) and
+#'   * Display: `boxes` (draw a rounded box around each tier, default `TRUE`) and
 #'     `labels` (see below)
-#'   * Appearance (passed to `gpar()`): `fill`, `col` (border color), `lwd`,
-#'     `lty`, `alpha`
+#'   * Appearance (passed to `gpar()`): `fill` (default `"transparent"`),
+#'     `col` (border color, default `"gray65"`), `lwd`, `lty`, `alpha`
 #'   * Geometry: `padding` (padding around tier nodes, a [grid::unit()] or a
 #'     number in mm like node padding, default 4 mm)
 #'   * Labels: `labels` (logical or character vector). If `TRUE`, uses tier names

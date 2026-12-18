@@ -50,8 +50,8 @@ caugi_default_options <- function() {
       tier_style = list(
         boxes = TRUE,
         labels = TRUE,
-        fill = "lightsteelblue",
-        col = "transparent",
+        fill = "transparent",
+        col = "gray65",
         label_style = list(),
         lwd = 1,
         alpha = 1,

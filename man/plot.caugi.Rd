@@ -71,10 +71,10 @@ settings.
 \item{tier_style}{List of tier box styling parameters, used when \code{tiers} is
 given. Supports:
 \itemize{
-\item Display: \code{boxes} (draw a box around each tier, default \code{TRUE}) and
+\item Display: \code{boxes} (draw a rounded box around each tier, default \code{TRUE}) and
 \code{labels} (see below)
-\item Appearance (passed to \code{gpar()}): \code{fill}, \code{col} (border color), \code{lwd},
-\code{lty}, \code{alpha}
+\item Appearance (passed to \code{gpar()}): \code{fill} (default \code{"transparent"}),
+\code{col} (border color, default \code{"gray65"}), \code{lwd}, \code{lty}, \code{alpha}
 \item Geometry: \code{padding} (padding around tier nodes, a \code{\link[grid:unit]{grid::unit()}} or a
 number in mm like node padding, default 4 mm)
 \item Labels: \code{labels} (logical or character vector). If \code{TRUE}, uses tier names
