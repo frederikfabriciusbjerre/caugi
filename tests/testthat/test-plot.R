@@ -61,6 +61,28 @@ test_that("plot.caugi accepts node_style arguments", {
   )
 })
 
+test_that("plot.caugi sizes nodes using the styled label width", {
+  cg <- caugi(LongLabel)
+
+  pdf(NULL, pointsize = 12)
+  on.exit(dev.off())
+
+  for (style in list(
+    list(),
+    list(fontsize = 24),
+    list(fontface = "bold"),
+    list(fontfamily = "mono"),
+    list(cex = 1.5)
+  )) {
+    p <- plot(cg, label_style = style, node_style = list(padding = 2))
+    node <- grid::getGrob(p@grob, "node.1")
+    label <- grid::getGrob(p@grob, "label.1")
+    diameter <- grid::convertWidth(2 * node$r, "mm", valueOnly = TRUE)
+    width <- grid::convertWidth(grid::grobWidth(label), "mm", valueOnly = TRUE)
+    expect_equal(diameter, width + 4)
+  }
+})
+
 test_that("plot.caugi accepts local node_style arguments", {
   cg <- caugi(A %-->% B + C)
 

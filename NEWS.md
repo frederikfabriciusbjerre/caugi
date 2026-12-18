@@ -187,6 +187,8 @@
 
 ## Bug Fixes
 
+* `plot()` accounts for label font settings when sizing nodes (#431).
+
 * `plot()` draws self-loops as visible curves beside their nodes (#423).
 
 * `plot()` separates nearby nodes in automatic Sugiyama, Fruchterman-Reingold,

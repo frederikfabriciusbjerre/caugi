@@ -336,6 +336,7 @@ make_nodes <- function(coords, labels, node_style, label_style) {
 
   padding_global <- grid::unit(node_style$padding %||% 2, "mm")
   do_labels <- !is.null(labels) && length(labels) > 0
+  label_gpar <- do.call(grid::gpar, get_gpar_params(label_style))
 
   for (i in seq_len(n_nodes)) {
     node_name <- coords$name[i]
@@ -348,25 +349,10 @@ make_nodes <- function(coords, labels, node_style, label_style) {
       style <- utils::modifyList(style, node_style$by_node[[node_name]])
     }
 
-    # Compute radius
-    padding <- grid::unit(style$padding %||% padding_global, "mm")
-    r <- (0.5 * grid::stringWidth(labels[i]) + padding) * style$size
-
     # Convert coords to grid units
     x <- grid::unit(coords$x[i], "native")
     y <- grid::unit(coords$y[i], "native")
 
-    # Build grobs
-    node_gpar <- do.call(grid::gpar, get_gpar_params(style))
-    circle_grob <- grid::circleGrob(
-      x = x,
-      y = y,
-      r = r,
-      gp = node_gpar,
-      name = paste0("node.", i)
-    )
-
-    label_gpar <- do.call(grid::gpar, get_gpar_params(label_style))
     label_grob <- if (do_labels) {
       grid::textGrob(
         labels[i],
@@ -378,6 +364,19 @@ make_nodes <- function(coords, labels, node_style, label_style) {
     } else {
       grid::nullGrob()
     }
+
+    # Compute radius using the styled label's width.
+    padding <- grid::unit(style$padding %||% padding_global, "mm")
+    r <- (0.5 * grid::grobWidth(label_grob) + padding) * style$size
+
+    node_gpar <- do.call(grid::gpar, get_gpar_params(style))
+    circle_grob <- grid::circleGrob(
+      x = x,
+      y = y,
+      r = r,
+      gp = node_gpar,
+      name = paste0("node.", i)
+    )
 
     circle_grobs[[i]] <- circle_grob
     label_grobs[[i]] <- label_grob
@@ -400,7 +399,7 @@ make_nodes <- function(coords, labels, node_style, label_style) {
 #
 # @param x0,y0 Starting coordinates in native units
 # @param x1,y1 Ending coordinates in native units
-# @param r_from,r_to Node radii as grid units (typically from stringWidth)
+# @param r_from,r_to Node radii as grid units
 # @param arrow Optional arrow specification from grid::arrow()
 # @param gp Graphics parameters from grid::gpar()
 # @param name Optional grob name
