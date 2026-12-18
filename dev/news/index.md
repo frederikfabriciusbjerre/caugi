@@ -275,6 +275,10 @@
 
 ### Bug Fixes
 
+- [`plot()`](https://caugi.org/dev/reference/plot.caugi.md) accounts for
+  label font settings when sizing nodes
+  ([\#431](https://github.com/frederikfabriciusbjerre/caugi/issues/431)).
+
 - [`plot()`](https://caugi.org/dev/reference/plot.caugi.md) draws
   self-loops as visible curves beside their nodes
   ([\#423](https://github.com/frederikfabriciusbjerre/caugi/issues/423)).
