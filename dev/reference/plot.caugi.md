@@ -40,6 +40,10 @@ plot(x, layout = "auto", node_style = list(),
 
   - A pre-computed layout data.frame with columns `name`, `x`, and `y`.
 
+  With automatic Sugiyama, Fruchterman-Reingold, and Kamada-Kawai
+  layouts, plotting can move neighboring nodes to make room for their
+  labels and outlines at the drawing panel's size.
+
 - node_style:
 
   List of node styling parameters. Supports:
